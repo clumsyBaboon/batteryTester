@@ -42,68 +42,68 @@ void loop() {
 
     switch (status) {
         case 0: {
-        if (btnDown.getBtn()) {
-            if (++selectedMenu >= menuSize) selectedMenu = 0;
-            Display::printMenu(menu, 0, 3, selectedMenu);
-            delay(50);
-        }
-        if (btnUp.getBtn()) {
-            switch (selectedMenu) {
-            case 2: {
-                status = 2;
-                const float volts = Battery18650.getV();
-                const int percent = Battery18650.socFromVoltage(b18650);
-                Display::printBattery(percent, volts, "18650");
-                break;
+            if (btnDown.getBtn()) {
+                if (++selectedMenu >= menuSize) selectedMenu = 0;
+                Display::printMenu(menu, 0, 3, selectedMenu);
+                delay(50);
             }
-            case 3: {
-                status = 3;
-                selectedSettingsMenu = 0;
-                Display::printMenu(settingsMenu, 0, 2, selectedSettingsMenu);
-                break;
+            if (btnUp.getBtn()) {
+                switch (selectedMenu) {
+                    case 2: {
+                        status = 2;
+                        const float volts = Battery18650.getV();
+                        const int percent = Battery18650.socFromVoltage(b18650);
+                        Display::printBattery(percent, volts, "18650");
+                        break;
+                    }
+                    case 3: {
+                        status = 3;
+                        selectedSettingsMenu = 0;
+                        Display::printMenu(settingsMenu, 0, 2, selectedSettingsMenu);
+                        break;
+                    }
+                    }
+                delay(50);
             }
-            }
-            delay(50);
-        }
-        break;
+            break;
         }
         case 2: {
-        if (btnUp.getBtn() || btnDown.getBtn()) {
-            status = 0;
-            Display::printMenu(menu, 0, 3, selectedMenu);
-        }
-        break;
-        }
-        case 3: {
-        if (btnDown.getBtn()) {
-            if (++selectedSettingsMenu >= settingsMenuSize) selectedSettingsMenu = 0;
-            Display::printMenu(settingsMenu, 0, 2, selectedSettingsMenu);
-            delay(50);
-        }
-        if (btnUp.getBtn()) {
-            switch (selectedSettingsMenu) {
-            case 0: {
-                status = 4;
-                Display::clear();
-                Display::printMiddle("Яркость", 0, 2, true);
-                Display::printMiddle(globalSettings.brightness, 3, 4);
-                break;
-            }
-            case 1: {
-                status = 5;
-                Display::clear();
-                Display::printMiddle("vRef", 0, 2, true);
-                Display::printMiddle(globalSettings.vRef, 3, 4);
-                break;
-            }
-            case 2: {
+            if (btnUp.getBtn() || btnDown.getBtn()) {
                 status = 0;
                 Display::printMenu(menu, 0, 3, selectedMenu);
-                break;
             }
-            }
+            break;
         }
-        break;
+        case 3: {
+            if (btnDown.getBtn()) {
+                if (++selectedSettingsMenu >= settingsMenuSize) selectedSettingsMenu = 0;
+                Display::printMenu(settingsMenu, 0, 2, selectedSettingsMenu);
+                delay(50);
+            }
+            if (btnUp.getBtn()) {
+                switch (selectedSettingsMenu) {
+                case 0: {
+                    status = 4;
+                    Display::clear();
+                    Display::printMiddle("Яркость", 0, 2, true);
+                    Display::printMiddle(globalSettings.brightness, 3, 4);
+                    break;
+                }
+                case 1: {
+                    status = 5;
+                    Display::clear();
+                    Display::printMiddle("vRef", 0, 2, true);
+                    Display::printMiddle(globalSettings.vRef, 3, 4);
+                    break;
+                }
+                case 2: {
+                    status = 0;
+                    Display::printMenu(menu, 0, 3, selectedMenu);
+                    break;
+                }
+                }
+            }
+            break;
         }
         case 4: {
             if (btnDown.getBtn()) {
