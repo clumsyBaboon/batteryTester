@@ -1,5 +1,6 @@
 #pragma once
 #include <GyverOLED.h>
+#include "Algo.hpp"
 
 GyverOLED<SSD1306_128x64, OLED_NO_BUFFER> oled;
 
@@ -76,4 +77,24 @@ namespace Display {
     }
     void clear() { oled.clear(); }
     void setBrightness(uint8_t brightness) { oled.setContrast(brightness); }
+    void printTesting() {
+        oled.clear();
+        const char* const str = "Тест";
+        printMiddle(str, 0, 3);
+    }
+    template <size_t sizeB> void printResult(const float* mass, const size_t size, const Pt (&bAA)[sizeB]) {
+        const float& min = *Algos::findMin(mass, size);
+        const float& max = *Algos::findMax(mass, size);
+        const float avg = Algos::findAverage(mass, size);
+        const uint8_t percents = Algos::socFromVoltage(bAA, avg * 1000);
+        char percentsC[5]; snprintf(percentsC, sizeof(percentsC), "%u%%", percents);
+
+        oled.clear();
+        oled.setScale(2);
+        oled.home();
+        oled.print("Мин: "); oled.print(min); oled.println("V");
+        oled.print("Макс:"); oled.print(max); oled.println("V");
+        oled.print("Срдн:"); oled.print(avg); oled.print("V");
+        printMiddle(percentsC, 6, 2);
+    }
 };

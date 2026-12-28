@@ -1,4 +1,20 @@
 #include <Arduino.h>
+
+struct Pt {
+    uint16_t mv;
+    uint8_t pct;
+};
+
+const Pt b18650[] PROGMEM = {
+    {4200, 100}, {4100, 90}, {4000, 80}, {3900, 70}, {3820, 60},
+    {3750, 50}, {3680, 40}, {3600, 30}, {3500, 20}, {3350, 10}, {3000, 0}
+};
+
+const Pt bAA[] PROGMEM = {
+    {1600, 100}, {1500, 90}, {1420, 80}, {1360, 70}, {1310, 60},
+    {1270, 50}, {1230, 40}, {1190, 30}, {1140, 20}, {1050, 10}, {900, 0}
+};
+
 #include "VoltageDivider.hpp"
 #include "Button.hpp"
 #include "Mosfet.hpp"
@@ -18,11 +34,6 @@ const char* const menu[menuSize] = {"Тест", "Тест с нгр", "Заря�
 const uint8_t settingsMenuSize = 3;
 const char* const settingsMenu[settingsMenuSize] = {"Яркость", "vRef", "Назад"};
 
-const Pt b18650[] PROGMEM = {
-    {4200, 100}, {4100, 90}, {4000, 80}, {3900, 70}, {3820, 60},
-    {3750, 50}, {3680, 40}, {3600, 30}, {3500, 20}, {3350, 10}, {3000, 0}
-};
-
 void setup() {
     Display::init();
     Serial.begin(9600);
@@ -36,7 +47,7 @@ void setup() {
 }
 
 void loop() {
-    static uint8_t status = 0; // 0 - Меню, 2 - Заряд, 3 - Настройки, 4 - Яркость, 5 - vRef
+    static uint8_t status = 0; // 0 - Меню, 1 - Тест, 2 - Заряд, 3 - Настройки, 4 - Яркость, 5 - vRef
     static uint8_t selectedMenu = 0;
     static uint8_t selectedSettingsMenu = 0;
 
@@ -49,10 +60,25 @@ void loop() {
             }
             if (btnUp.getBtn()) {
                 switch (selectedMenu) {
+                    case 0: case 1: {
+                        status = 1;
+                        Display::printTesting();
+                        const size_t size = 10;
+                        float mass[size];
+                        AABattery.getV(); delay(5);
+                        if (selectedMenu == 1) MBattery.mosfetOn();
+                        for (size_t i = 0; i < size; i++) {
+                            mass[i] = AABattery.getV();
+                            delay(10);
+                        }
+                        if (selectedMenu == 1) MBattery.mosfetOff();
+                        Display::printResult(mass, size, bAA);
+                        break;
+                    }
                     case 2: {
                         status = 2;
                         const float volts = Battery18650.getV();
-                        const int percent = Battery18650.socFromVoltage(b18650);
+                        const int percent = Algos::socFromVoltage(b18650, volts * 1000);
                         Display::printBattery(percent, volts, "18650");
                         break;
                     }
@@ -67,7 +93,7 @@ void loop() {
             }
             break;
         }
-        case 2: {
+        case 1: case 2: {
             if (btnUp.getBtn() || btnDown.getBtn()) {
                 status = 0;
                 Display::printMenu(menu, 0, 3, selectedMenu);
