@@ -21,7 +21,6 @@ namespace Algos {
         return result;
     }
     template <size_t size> uint8_t socFromVoltage(const Pt (&mass)[size], const uint16_t mv) {
-        Serial.println(mv);
 		Pt prev, curr;
 		memcpy_P(&prev, &mass[0], sizeof(Pt));
 		if (mv >= prev.mv) return 100;

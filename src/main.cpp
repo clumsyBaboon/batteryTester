@@ -77,6 +77,7 @@ void loop() {
                     }
                     case 2: {
                         status = 2;
+                        Battery18650.getV(); delay(5);
                         const float volts = Battery18650.getV();
                         const int percent = Algos::socFromVoltage(b18650, volts * 1000);
                         Display::printBattery(percent, volts, "18650");
